@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<!-- dir signifie direction du texte (direction).
+
+ltr signifie Left To Right → de gauche vers la droite.
+
+👉 Cela indique au navigateur que le texte de la page s’affiche dans le sens occidental classique, comme en :
+
+Français
+
+Anglais
+
+Espagnol
+
+Allemand -->
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cahier des Charges - Phase 2 - Todo App JavaScript / localStorage - Formation DWWM - MODE 83 Draguignan">
+    <meta name="author" content="Jean-Claude Lugo, formateur chez MODE 83">
+    <meta name="keywords" content="Cahier des charges, Phase 2, JavaScript, localStorage, Todo App, MODE 83, Draguignan, Formation DWWM">
+    <meta property="og:title" content="Cahier des charges — Phase 2 JavaScript | Todo App | MODE 83">
+    <meta property="og:description" content="Cahier des Charges - Phase 2 - Todo App JavaScript / localStorage - Formation DWWM - MODE 83 Draguignan">
+    <meta property="og:image" content="https://mode83.fr/assets/todo-app-preview.png">
+    <meta property="og:url" content="https://mode83.fr/cahier-des-charges-phase-2-todo-app">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Cahier des charges — Phase 2 JavaScript | Todo App | MODE 83">
+    <meta name="twitter:description" content="Cahier des Charges - Phase 2 - Todo App JavaScript / localStorage - Formation DWWM - MODE 83 Draguignan">
+    <meta name="twitter:image" content="https://mode83.fr/assets/todo-app-preview.png">
+    
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- rel="shortcut icon" est obsolète (héritage Internet Explorer).
+
+    type="image/x-icon" est utilisé pour les fichiers .ico, pas pour les .png.
+
+    Les navigateurs modernes (Chrome, Edge, Firefox, Safari) utilisent simplement rel="icon". -->
+    <!-- <link rel="shortcut icon" href="images/favicon.png" type="image/x-icon"> -->
+
+
+    <!-- Favicon standard -->
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+
+    <!-- Favicon haute résolution -->
+    <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192x192.png">
+
+    <!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+
+
+    <title>Cahier des charges — Phase 2 JavaScript | Todo App | MODE 83</title>
+
+    <style>
+        /* ================================================================
+           DESIGN TOKENS
+        ================================================================ */
+        :root {
+            --font-display: 'Cormorant Garamond', Georgia, serif;
+            --font-body: 'Outfit', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --bg-deep: #0a0a0f;
+            --bg-card: #111118;
+            --bg-elevated: #1a1a24;
+            --bg-surface: #22222e;
+
+            --gold-100: #fef3c7;
+            --gold-200: #fde68a;
+            --gold-300: #fcd34d;
+            --gold-400: #f59e0b;
+            --gold-500: #d97706;
+            --gold-600: #b45309;
+
+            --emerald-400: #34d399;
+            --emerald-500: #10b981;
+
+            --violet-400: #a78bfa;
+            --violet-500: #8b5cf6;
+
+            --rose-400: #fb7185;
+            --rose-500: #f43f5e;
+
+            --sky-400: #38bdf8;
+            --sky-500: #0ea5e9;
+
+            --amber-400: #fbbf24;
+            --cyan-400: #22d3ee;
+            --lime-400: #a3e635;
+
+            --text-primary: #f1f1f4;
+            --text-secondary: #9ca3af;
+            --text-muted: #8b939e;
+
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-accent: rgba(245,158,11,0.25);
+
+            --glow-gold: 0 0 40px rgba(245,158,11,0.15), 0 0 80px rgba(245,158,11,0.05);
+        }
+
+        /* ================================================================
+           RESET & BASE
+        ================================================================ */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-weight: 300;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        ::selection { background: var(--gold-400); color: var(--bg-deep); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--gold-500), var(--violet-500)); border-radius: 4px; }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(ellipse 600px 400px at 20% 10%, rgba(139,92,246,0.07) 0%, transparent 70%),
+                radial-gradient(ellipse 500px 500px at 80% 85%, rgba(245,158,11,0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 400px 300px at 60% 40%, rgba(56,189,248,0.04) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed; inset: 0;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 0;
+        }
+
+        /* ================================================================
+           STICKY NAV
+        ================================================================ */
+        .sticky-nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(10,10,15,0.85);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0 40px;
+        }
+        .nav-inner {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between; height: 64px;
+        }
+        .nav-brand {
+            display: flex; align-items: center; gap: 12px;
+            text-decoration: none; color: var(--text-primary);
+        }
+        .nav-brand-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--gold-400), var(--gold-600));
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-size: 18px; color: var(--bg-deep); font-weight: 700;
+        }
+        .nav-brand-text { font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+        .nav-brand-text span { color: var(--gold-400); }
+
+        .nav-links { display: flex; gap: 8px; align-items: center; list-style: none; }
+        .nav-links a {
+            color: var(--text-secondary); text-decoration: none; padding: 8px 14px;
+            border-radius: 8px; font-size: 16px; font-weight: 500; transition: all 0.25s; letter-spacing: 0.02em;
+        }
+        .nav-links a:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+
+        .nav-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(139,92,246,0.15));
+            border: 1px solid var(--border-accent);
+            border-radius: 20px; font-size: 12px; font-weight: 600;
+            color: var(--gold-300); letter-spacing: 0.05em; text-transform: uppercase;
+        }
+
+        /* ================================================================
+           HERO
+        ================================================================ */
+        .hero {
+            position: relative; z-index: 1; min-height: 100vh;
+            display: flex; align-items: center; justify-content: center; text-align: center;
+            padding: 120px 40px 80px; overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 70% 50% at 50% 50%, black 20%, transparent 70%);
+            -webkit-mask-image: radial-gradient(ellipse 70% 50% at 50% 50%, black 20%, transparent 70%);
+        }
+        .hero-orb { position: absolute; width: 500px; height: 500px; border-radius: 50%; filter: blur(100px); opacity: 0.12; animation: orbFloat 20s ease-in-out infinite; }
+        .hero-orb--gold { background: var(--gold-400); top: 10%; left: 15%; }
+        .hero-orb--violet { background: var(--violet-400); bottom: 10%; right: 15%; animation-delay: -10s; animation-direction: reverse; }
+        @keyframes orbFloat { 0%,100%{transform:translate(0,0) scale(1)} 25%{transform:translate(30px,-20px) scale(1.05)} 50%{transform:translate(-20px,30px) scale(0.95)} 75%{transform:translate(20px,20px) scale(1.02)} }
+        .hero-content { position: relative; z-index: 2; max-width: 880px; }
+        .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.25); border-radius: 30px; font-size: 13px; font-weight: 600; color: var(--violet-400); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 32px; animation: fadeUp .8s ease both; }
+        .hero-title { font-family: var(--font-display); font-size: clamp(3rem,7vw,5.5rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 28px; animation: fadeUp .8s ease .15s both; }
+        .hero-title .gold { background: linear-gradient(135deg, var(--gold-300), var(--gold-500)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-title .violet { background: linear-gradient(135deg, var(--violet-400), var(--sky-400)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-subtitle { font-size: clamp(1.1rem,2vw,1.35rem); color: var(--text-secondary); max-width: 680px; margin: 0 auto 40px; line-height: 1.7; animation: fadeUp .8s ease .3s both; }
+        .hero-meta { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; animation: fadeUp .8s ease .45s both; }
+        .meta-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; font-size: 16px; font-weight: 500; color: var(--text-secondary); }
+        .meta-chip i { font-size: 16px; }
+        .chip-gold { color: var(--gold-400); }
+        .chip-violet { color: var(--violet-400); }
+        .chip-emerald { color: var(--emerald-400); }
+        .chip-rose { color: var(--rose-400); }
+        .chip-sky { color: var(--sky-400); }
+        .chip-cyan { color: var(--cyan-400); }
+        .chip-amber { color: var(--amber-400); }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+        .hero-divider { position: absolute; bottom: 0; left: 0; right: 0; height: 120px; background: linear-gradient(to bottom, transparent, var(--bg-deep)); pointer-events: none; }
+
+        /* Phase badge */
+        .phase-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px; }
+        .phase-1 { background: rgba(107,203,119,0.1); border: 1px solid rgba(107,203,119,0.25); color: var(--emerald-400); }
+        .phase-2 { background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.25); color: var(--violet-400); }
+
+        /* ================================================================
+           SECTIONS
+        ================================================================ */
+        .section { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 80px 40px; }
+        .section + .section { border-top: 1px solid var(--border-subtle); }
+        .section-number { font-family: var(--font-display); font-size: 80px; font-weight: 700; line-height: 1; background: linear-gradient(180deg, rgba(139,92,246,0.2), transparent); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: -10px; display: block; }
+        .section-title { font-family: var(--font-display); font-size: clamp(2rem,4vw,3rem); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 16px; line-height: 1.15; }
+        .section-lead { font-size: 1.1rem; color: var(--text-secondary); max-width: 700px; margin-bottom: 48px; line-height: 1.75; }
+
+        /* ================================================================
+           CARDS
+        ================================================================ */
+        .card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 32px; margin-bottom: 24px; transition: all .35s ease; position: relative; overflow: hidden; }
+        .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(139,92,246,0.3), transparent); opacity: 0; transition: opacity .35s; }
+        .card:hover { border-color: rgba(255,255,255,0.1); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+        .card:hover::before { opacity: 1; }
+        .card-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+        .card-icon--gold    { background: rgba(245,158,11,0.12); color: var(--gold-400); }
+        .card-icon--violet  { background: rgba(139,92,246,0.12); color: var(--violet-400); }
+        .card-icon--emerald { background: rgba(16,185,129,0.12); color: var(--emerald-400); }
+        .card-icon--rose    { background: rgba(244,63,94,0.12);  color: var(--rose-400); }
+        .card-icon--sky     { background: rgba(14,165,233,0.12); color: var(--sky-400); }
+        .card-icon--cyan    { background: rgba(34,211,238,0.12); color: var(--cyan-400); }
+        .card-icon--amber   { background: rgba(251,191,36,0.12); color: var(--amber-400); }
+        .card-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; }
+        .card-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+        .card p, .card ul { color: var(--text-secondary); line-height: 1.75; }
+        .card ul { list-style: none; padding: 0; }
+        .card ul li { padding: 8px 0; padding-left: 28px; position: relative; border-bottom: 1px solid var(--border-subtle); }
+        .card ul li:last-child { border-bottom: none; }
+        .card ul li::before { content: ''; position: absolute; left: 0; top: 16px; width: 8px; height: 8px; border-radius: 50%; background: var(--violet-400); }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+
+        /* ================================================================
+           CODE BLOCKS
+        ================================================================ */
+        .code-block { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 12px; overflow: hidden; margin: 20px 0; }
+        .code-header { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-subtle); font-size: 14px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+        .code-header .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot--red { background: #ef4444; } .dot--yellow { background: #eab308; } .dot--green { background: #22c55e; }
+        .code-block pre { padding: 20px; overflow-x: auto; font-family: var(--font-mono); font-size: 16px; line-height: 1.7; color: var(--text-secondary); }
+        .code-block pre .kw  { color: var(--violet-400); }
+        .code-block pre .fn  { color: var(--sky-400); }
+        .code-block pre .str { color: var(--emerald-400); }
+        .code-block pre .tag { color: var(--rose-400); }
+        .code-block pre .attr{ color: var(--gold-300); }
+        .code-block pre .val { color: var(--cyan-400); }
+        .code-block pre .cmt { color: var(--text-muted); font-style: italic; }
+        .code-block pre .num { color: var(--amber-400); }
+
+        /* Tags */
+        .tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 6px; font-size: 14px; font-weight: 600; letter-spacing: 0.03em; }
+        .tag--gold   { background: rgba(245,158,11,0.12); color: var(--gold-300); }
+        .tag--violet { background: rgba(139,92,246,0.12); color: var(--violet-400); }
+        .tag--emerald{ background: rgba(16,185,129,0.12); color: var(--emerald-400); }
+        .tag--rose   { background: rgba(244,63,94,0.12);  color: var(--rose-400); }
+        .tag--sky    { background: rgba(14,165,233,0.12);  color: var(--sky-400); }
+        .tag--cyan   { background: rgba(34,211,238,0.12);  color: var(--cyan-400); }
+
+        /* Callouts */
+        .callout { padding: 24px 28px; border-radius: 12px; margin: 28px 0; display: flex; gap: 16px; align-items: flex-start; }
+        .callout i { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+        .callout-content { flex: 1; }
+        .callout-title { font-weight: 700; margin-bottom: 6px; font-size: 16px; }
+        .callout-body { font-size: 14px; line-height: 1.65; }
+        .callout--info    { background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.2); }
+        .callout--info i, .callout--info .callout-title { color: var(--sky-400); }
+        .callout--info .callout-body { color: var(--text-secondary); }
+        .callout--warning { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); }
+        .callout--warning i, .callout--warning .callout-title { color: var(--gold-400); }
+        .callout--warning .callout-body { color: var(--text-secondary); }
+        .callout--success { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); }
+        .callout--success i, .callout--success .callout-title { color: var(--emerald-400); }
+        .callout--success .callout-body { color: var(--text-secondary); }
+        .callout--critical{ background: rgba(244,63,94,0.08); border: 1px solid rgba(244,63,94,0.2); }
+        .callout--critical i, .callout--critical .callout-title { color: var(--rose-400); }
+        .callout--critical .callout-body { color: var(--text-secondary); }
+        .callout--violet  { background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.2); }
+        .callout--violet i, .callout--violet .callout-title { color: var(--violet-400); }
+        .callout--violet .callout-body { color: var(--text-secondary); }
+
+        /* Tables */
+        .spec-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 16px; }
+        .spec-table thead { background: var(--bg-elevated); }
+        .spec-table th { padding: 14px 20px; text-align: left; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); border-bottom: 1px solid var(--border-subtle); }
+        .spec-table td { padding: 14px 20px; color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+        .spec-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+        .spec-table code { font-family: var(--font-mono); font-size: 14px; background: rgba(139,92,246,0.1); color: var(--violet-400); padding: 2px 8px; border-radius: 4px; }
+
+        /* Timeline */
+        .timeline { position: relative; padding-left: 48px; }
+        .timeline::before { content: ''; position: absolute; left: 18px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, var(--violet-500), var(--gold-400), var(--emerald-500), var(--sky-400)); border-radius: 2px; }
+        .timeline-item { position: relative; margin-bottom: 40px; }
+        .timeline-item:last-child { margin-bottom: 0; }
+        .timeline-dot { position: absolute; left: -39px; top: 4px; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--bg-deep); z-index: 2; }
+        .timeline-dot--gold   { background: var(--gold-400); box-shadow: 0 0 12px rgba(245,158,11,0.4); }
+        .timeline-dot--violet { background: var(--violet-400); box-shadow: 0 0 12px rgba(139,92,246,0.4); }
+        .timeline-dot--emerald{ background: var(--emerald-400); box-shadow: 0 0 12px rgba(16,185,129,0.4); }
+        .timeline-dot--sky    { background: var(--sky-400); box-shadow: 0 0 12px rgba(14,165,233,0.4); }
+        .timeline-dot--rose   { background: var(--rose-400); box-shadow: 0 0 12px rgba(244,63,94,0.4); }
+        .timeline-dot--amber  { background: var(--amber-400); box-shadow: 0 0 12px rgba(251,191,36,0.4); }
+        .timeline-dot--cyan   { background: var(--cyan-400); box-shadow: 0 0 12px rgba(34,211,238,0.4); }
+        .timeline-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
+        .timeline-body { color: var(--text-secondary); font-size: 16px; line-height: 1.7; }
+        .timeline-body strong { color: var(--text-primary); font-weight: 600; }
+
+        /* Checklist */
+        .checklist { list-style: none; padding: 0; }
+        .checklist li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: 16px; line-height: 1.6; }
+        .checklist li:last-child { border-bottom: none; }
+        .checklist li i { color: var(--violet-400); font-size: 17px; margin-top: 3px; flex-shrink: 0; }
+
+        /* ================================================================
+           CONCLUSION
+        ================================================================ */
+        .conclusion-section { position: relative; z-index: 1; padding: 100px 40px; text-align: center; overflow: hidden; }
+        .conclusion-section::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 600px 300px at 50% 80%, rgba(139,92,246,0.08) 0%, transparent 70%), radial-gradient(ellipse 400px 200px at 30% 20%, rgba(245,158,11,0.06) 0%, transparent 70%); pointer-events: none; }
+        .conclusion-content { max-width: 800px; margin: 0 auto; position: relative; z-index: 2; }
+        .conclusion-icon { width: 80px; height: 80px; margin: 0 auto 28px; background: linear-gradient(135deg, var(--violet-400), var(--sky-400)); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 36px; color: white; box-shadow: 0 0 40px rgba(139,92,246,0.2); }
+        .conclusion-title { font-family: var(--font-display); font-size: clamp(3rem,4vw,4.2rem); font-weight: 700; line-height: 1.15; margin-bottom: 24px; }
+        .conclusion-text { font-size: 1.1rem; color: var(--text-secondary); line-height: 1.8; margin-bottom: 16px; }
+        .next-badge { display: inline-flex; align-items: center; gap: 10px; padding: 14px 28px; background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(56,189,248,0.1)); border: 1px solid rgba(139,92,246,0.25); border-radius: 14px; font-size: 15px; font-weight: 600; color: var(--violet-400); margin-top: 32px; }
+        .next-badge i { font-size: 20px; }
+
+        /* Footer */
+        .footer { position: relative; z-index: 1; text-align: center; padding: 40px; border-top: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 14px; }
+        .footer strong { color: var(--gold-400); font-weight: 600; }
+
+        /* ================================================================
+           RESPONSIVE
+           ================================================================ */
+        @media (max-width: 768px) {
+            .sticky-nav { padding: 0 20px; }
+            .nav-links { display: none; }
+            .section { padding: 60px 20px; }
+            .hero { padding: 100px 20px 60px; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .hero-meta { flex-direction: column; align-items: center; }
+            .conclusion-section { padding: 60px 20px; }
+            .card { padding: 24px; }
+            .spec-table th, .spec-table td { padding: 10px 12px; font-size: 12px; }
+        }
+        @media (max-width: 480px) {
+            .hero-title { font-size: 2.4rem; }
+            .section-number { font-size: 50px; }
+            .timeline { padding-left: 36px; }
+            .timeline::before { left: 12px; }
+            .timeline-dot { left: -33px; width: 16px; height: 16px; }
+        }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+
+        /* Conteneur principal de la navbar */
+.nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    /* Empêche le retour à la ligne */
+    flex-wrap: nowrap;
+
+    /* Prend toute la largeur */
+    width: 100%;
+}
+
+/* Logo + texte */
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    /* Empêche le texte de passer à la ligne */
+    white-space: nowrap;
+}
+
+/* Menu */
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    /* Empêche les éléments de descendre */
+    flex-wrap: nowrap;
+}
+
+/* Liens du menu */
+.nav-link {
+    white-space: nowrap;
+}
+
+/* Horloge */
+#horloge-navbar {
+    white-space: nowrap;
+
+    /* Empêche l’horloge de rétrécir */
+    flex-shrink: 0;
+}
+
+/* Option importante : éviter les débordements */
+.nav-inner > * {
+    min-width: 0;
+}
+
+.nav-inner {
+    overflow-x: auto;
+}
+
+.nav-menu {
+    gap: clamp(10px, 2vw, 20px);
+}
+
+#horloge-navbar {
+    margin-left: auto;
+}
+
+/* ========================= */
+/* 🌍 RESET RESPONSIVE */
+/* ========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+/* Images et médias adaptatifs */
+img, video {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ========================= */
+/* 📦 CONTAINERS FLEXIBLES */
+/* ========================= */
+
+
+
+/* ========================= */
+/* 📱 NAVBAR RESPONSIVE */
+/* ========================= */
+
+.nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+}
+
+/* Évite les débordements */
+.nav-inner > * {
+    min-width: 0;
+}
+
+/* ========================= */
+/* 📱 TYPOGRAPHIE ADAPTATIVE */
+/* ========================= */
+
+h1 {
+    font-size: clamp(20px, 5vw, 36px);
+}
+
+h2 {
+    font-size: clamp(18px, 4vw, 28px);
+}
+
+p {
+    font-size: clamp(14px, 3vw, 16px);
+}
+
+/* ========================= */
+/* 📱 TABLETTES */
+/* ========================= */
+
+@media (max-width: 1024px) {
+
+    .nav-menu {
+        gap: 10px;
+    }
+
+    #horloge-navbar {
+        font-size: 12px;
+    }
+}
+
+/* ========================= */
+/* 📱 MOBILE */
+/* ========================= */
+
+@media (max-width: 768px) {
+
+    /* Réduction padding */
+    .navbar {
+        padding: 10px;
+    }
+
+    /* Menu en colonne */
+    .nav-menu {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    /* Texte plus compact */
+    p {
+        line-height: 1.4;
+    }
+}
+
+/* ========================= */
+/* 📱 TRÈS PETITS ÉCRANS */
+/* ========================= */
+
+@media (max-width: 480px) {
+
+    /* Réduction globale */
+    body {
+        font-size: 14px;
+    }
+
+    /* Logo plus petit */
+    .nav-brand {
+        font-size: 14px;
+    }
+
+    /* Horloge compacte */
+    #horloge-navbar {
+        font-size: 11px;
+        padding: 4px 6px;
+    }
+
+    /* Espaces réduits */
+    .nav-inner {
+        gap: 8px;
+    }
+}
+
+/* ========================= */
+/* 📱 ULTRA PETITS ÉCRANS */
+/* ========================= */
+
+@media (max-width: 320px) {
+
+    /* Compression maximale */
+    .nav-brand span {
+        display: none; /* Cache texte logo si besoin */
+    }
+
+    #horloge-navbar {
+        font-size: 10px;
+    }
+
+    .burger span {
+        width: 20px;
+    }
+}
+    </style>
+
+
+<style>
+    #scrollToTopBtn {
+        display: none;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 99;
+        font-size: 18px;
+        border: none;
+        outline: none;
+        background-color: #555;
+        color: white;
+        cursor: pointer;
+        padding: 15px;
+        border-radius: 10px;
+        transition: background-color 0.3s;
+    }
+
+    #scrollToTopBtn:hover {
+        background-color: #000;
+    }
+</style>
+
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav class="sticky-nav" aria-label="Navigation principale" role="navigation">
+        <div class="nav-inner">
+            <a href="#top" class="nav-brand"><div class="nav-brand-icon"><i class="bi bi-check2-square"></i></div><div class="nav-brand-text">MODE <span>83</span></div></a>
+            <ul class="nav-links">
+                <li><a href="#contexte">Contexte</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#localstorage">localStorage</a></li>
+                <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+                <li><a href="#dom">DOM</a></li>
+                <li><a href="#evenements">Événements</a></li>
+                <li><a href="#etapes">Étapes</a></li>
+                <li><a href="#livrables">Livrables</a></li>
+                <li><span class="nav-badge"><i class="bi bi-lightning-charge" aria-hidden="true"></i>  JS</span></li>
+            </ul>
+
+            <div id="horloge-navbar" style="
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 14px;
+                    color: var(--gold-300);
+                    background: rgba(0,0,0,0.3);
+                    padding: 6px 12px;
+                    border-radius: 8px;
+                    border: 1px solid var(--border-subtle);
+                ">
+                --:--:--
+            </div>
+        </div>
+    </nav>
+    <!-- NAV -->
+
+    <!-- ====================================================================
+         HERO
+    ==================================================================== -->
+    <header class="hero" id="top" role="banner">
+        <div class="hero-orb hero-orb--gold" aria-hidden="true"></div>
+        <div class="hero-orb hero-orb--violet" aria-hidden="true"></div>
+        <div class="hero-content">
+            <div class="hero-eyebrow"><i class="bi bi-lightning-charge" aria-hidden="true"></i> Phase 2 — JavaScript interactif</div>
+            <h1 class="hero-title">Cahier des charges<br><span class="gold">Todo App</span> <span class="violet">JavaScript</span></h1>
+            <p class="hero-subtitle">
+                Transformez votre application HTML-CSS-Only en <strong>application dynamique complète</strong>. <br> 
+                Implémentez un système d'authentification, la persistance des données avec <strong>localStorage</strong>, 
+                la manipulation du <strong>DOM</strong> en temps réel et un CRUD complet sur les tâches <br> — 
+                le tout dans une architecture <strong>SPA (Single Page Application)</strong>.
+            </p>
+            <div class="hero-meta">
+                <div class="meta-chip"><i class="bi bi-filetype-js chip-amber" aria-hidden="true"></i>JavaScript ES6+</div>
+                <div class="meta-chip"><i class="bi bi-hdd chip-violet" aria-hidden="true"></i>localStorage</div>
+                <div class="meta-chip"><i class="bi bi-diagram-3 chip-sky" aria-hidden="true"></i> Manipulation du DOM</div>
+                <div class="meta-chip"><i class="bi bi-arrow-repeat chip-emerald" aria-hidden="true"></i>CRUD complet</div>
+                <div class="meta-chip"><i class="bi bi-shield-lock chip-rose" aria-hidden="true"></i>Authentification</div>
+                <div class="meta-chip"><i class="bi bi-speaker chip-cyan" aria-hidden="true"></i>Web audio API</div>
+            </div>
+        </div>
+        <div class="hero-divider" aria-hidden="true"></div>
+    </header>
+    <!-- ====================================================================
+         HERO
+    ==================================================================== -->
+
+   <main role="main">
+    <!-- ====================================================================
+         01 — CONTEXTE
+    ==================================================================== -->
+    <section class="section" id="contexte">
+        <span class="section-number" aria-hidden="true">01</span>
+        <h2 class="section-title">Contexte &amp; objectifs</h2>
+        <p class="section-lead" style="font-size: 1.1rem;">
+            Après avoir validé la <strong>phase 1 (HTML-CSS-Only)</strong>, vous passez à la phase 2 : <br> rendre l'application 
+            pleinement fonctionnelle avec JavaScript. <br> Vous partirez de votre application HTML/CSS existante pour y greffer 
+            toute la logique applicative côté client.
+        </p>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon card-icon--violet">
+                       <i class="bi bi-bullseye"></i>
+                    </div>
+                    <div>
+                      <div class="card-title">Objectif du projet</div>
+                      <div class="card-subtitle" style="font-size: 1.05rem;">Ce que vous allez construire</div>
+                   </div>
+                </div>
+                <p style="font-size: 1.1rem;">
+                    Transformer la maquette statique en une <strong>SPA dynamique</strong> avec authentification <br> (inscription, connexion, déconnexion), gestion CRUD des tâches (créer, lire, modifier, supprimer, compléter), gestion du profil utilisateur et <strong>persistance totale des données</strong> dans le localStorage du navigateur. <br> Les données survivent au rechargement de la page et à la fermeture du navigateur.
+                </p>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon card-icon--gold">
+                        <i class="bi bi-trophy"></i>
+                    </div>
+                    <div>
+                        <div class="card-title">Compétences évaluées</div>
+                        <div class="card-subtitle" style="font-size: 1.05rem;">Ce que le jury attend</div>
+                    </div>
+                </div>
+                <ul style="font-size: 1.1rem;">
+                    <li>Manipuler le DOM avec JavaScript natif (getElementById, innerHTML, classList)</li>
+                    <li>Gérer les événements utilisateur <br> (click, keypress, input, scroll)</li>
+                    <li>Stocker et récupérer des données avec <code>localStorage</code> et <code>JSON</code></li>
+                    <li>Implémenter une logique CRUD complète (Create, Read, Update, Delete)</li>
+                    <li>Gérer les sessions utilisateur côté client</li>
+                    <li>Documenter le code avec des commentaires JSDoc</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="callout callout--violet">
+            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+            <div class="callout-content">
+                <div class="callout-title" style="font-size: 1.3rem;">Transition phase 1 → phase 2</div>
+                <div class="callout-body" style="font-size: 1.1rem;">
+                    Vous repartez de votre application HTML-CSS-Only validée. <br> Les liens ancres (<code>#login</code>, <code>#app</code>) sont remplacés par des appels JavaScript (<code>showPage('login')</code>). <br> Les radios CSS pour les onglets sont remplacés par des <code>&lt;button onclick="…"&gt;</code>. <br> Les checkbox de complétion sont remplacées par une logique <code>toggleTodo(id)</code>. <strong> <br>Le HTML et le CSS restent quasi identiques</strong> — seule l'interactivité change.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         02 — ARCHITECTURE SPA
+    ==================================================================== -->
+    <section class="section" id="architecture">
+        <span class="section-number" aria-hidden="true">02</span>
+        <h2 class="section-title">Architecture SPA</h2>
+        <p class="section-lead" style="font-size: 1.1rem;">
+            L'application est une <strong>Single Page Application</strong> : un seul fichier HTML contient toutes les vues. 
+            JavaScript gère l'affichage/masquage des pages et le rendu dynamique du contenu.
+        </p>
+
+        <div class="grid-3">
+            <div class="card">
+                <div class="card-header"><div class="card-icon card-icon--rose"><i class="bi bi-layers"></i></div><div><div class="card-title">3 pages / vues</div></div></div>
+                <p style="font-size: 1.05rem;">
+                    Chaque vue est un <br> <code>&lt;div class="page"&gt;</code>. <br> La fonction <code>showPage(name)</code> masque toutes les pages (<code>classList.remove('active')</code>) puis affiche celle demandée (<code>classList.add('active')</code>). La classe <code>.page.active</code> contrôle l'affichage en CSS.
+                </p>
+            </div>
+            <div class="card">
+                <div class="card-header"><div class="card-icon card-icon--sky"><i class="bi bi-arrow-repeat"></i></div><div><div class="card-title">Cycle de vie</div></div></div>
+                <p style="font-size: 1.05rem;">
+                    <code>DOMContentLoaded</code> → <code>initStorage()</code> → vérification session → <code>showPage()</code>. Chaque navigation déclenche un <strong>refresh</strong> de la page cible (<code>refreshIndexPage()</code> ou <code>refreshProfilePage()</code>) qui relit le localStorage et recrée le DOM.</p>
+            </div>
+            <div class="card">
+                <div class="card-header"><div class="card-icon card-icon--emerald"><i class="bi bi-file-earmark-code"></i></div><div><div class="card-title">Fichier unique</div></div></div>
+                <p style="font-size: 1.05rem;">Tout le code (HTML + CSS + JS) est dans un <strong>seul fichier <code>index.html</code></strong>. <br> Le JavaScript est dans une balise <code>&lt;script&gt;</code> en fin de body. <br> Les dépendances externes sont limitées à <strong>Bootstrap CSS</strong>, <strong>Bootstrap Icons</strong> et <strong>Bootstrap JS</strong> (via CDN).</p>
+            </div>
+        </div>
+
+        <div class="code-block">
+            <div class="code-header"><span class="dot dot--red"></span><span class="dot dot--yellow"></span><span class="dot dot--green"></span>JavaScript — Navigation SPA</div>
+            <pre>
+                <span class="cmt">
+        /**
+        * Affiche une page et masque les autres.
+        * @param {string} pageName - 'login', 'index' ou 'profile'
+        */</span>
+        <span class="kw">function</span> <span class="fn">showPage</span>(pageName) {
+            <span class="cmt">// Masquer toutes les pages</span>
+            document.<span class="fn">querySelectorAll</span>(<span class="str">'.page'</span>).<span class="fn">forEach</span>(p => p.classList.<span class="fn">remove</span>(<span class="str">'active'</span>));
+            <span class="cmt">// Afficher la page demandée</span>
+            document.<span class="fn">getElementById</span>(<span class="str">'page-'</span> + pageName).classList.<span class="fn">add</span>(<span class="str">'active'</span>);
+            <span class="cmt">// Rafraîchir les données</span>
+            <span class="kw">if</span> (pageName === <span class="str">'index'</span>)   <span class="fn">refreshIndexPage</span>();
+            <span class="kw">if</span> (pageName === <span class="str">'profile'</span>) <span class="fn">refreshProfilePage</span>();
+        }</pre>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         03 — LOCALSTORAGE
+    ==================================================================== -->
+    <section class="section" id="localstorage">
+        <span class="section-number" aria-hidden="true">03</span>
+        <h2 class="section-title">Modèle de données localStorage</h2>
+        <p class="section-lead" style="font-size: 1.2rem;">
+            Le localStorage est la « base de données » de l'application. <br> Cinq clés structurent toutes les données. <br> 
+            Vous devez comprendre et implémenter chacune d'elles.
+        </p>
+
+        <div class="card">
+            <div style="overflow-x:auto;">
+                <table class="spec-table">
+                    <thead><tr><th>Clé localStorage</th><th>Type</th><th>Description</th><th>Exemple</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><code>todoapp_users</code></td>
+                            <td>Tableau JSON</td>
+                            <td>Liste de tous les utilisateurs inscrits (id, username, email, password, created_at)</td>
+                            <td><code>[{id:1, username:"Jean", …}]</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>todoapp_todos</code></td>
+                            <td>Tableau JSON</td>
+                            <td>Liste de toutes les tâches (id, user_id, task, priority, completed, created_at, updated_at)</td>
+                            <td><code>[{id:1, user_id:1, task:"…", …}]</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>todoapp_current_user</code></td>
+                            <td>String (ID)</td>
+                            <td>ID de l'utilisateur actuellement connecté (session persistante)</td>
+                            <td><code>"1"</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>todoapp_next_user_id</code></td>
+                            <td>String (compteur)</td>
+                            <td>Prochain ID disponible pour un nouvel utilisateur (auto-incrémenté)</td>
+                            <td><code>"4"</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>todoapp_next_todo_id</code></td>
+                            <td>String (compteur)</td>
+                            <td>Prochain ID disponible pour une nouvelle tâche (auto-incrémenté)</td>
+                            <td><code>"12"</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="code-block">
+                <div class="code-header"><span class="dot dot--red"></span><span class="dot dot--yellow"></span><span class="dot dot--green"></span>JS — Lire les données</div>
+                <pre><span class="kw">function</span> <span class="fn">getUsers</span>() {
+    <span class="kw">return</span> JSON.<span class="fn">parse</span>(
+        localStorage.<span class="fn">getItem</span>(<span class="str">'todoapp_users'</span>) || <span class="str">'[]'</span>
+    );
+}
+
+<span class="kw">function</span> <span class="fn">getTodos</span>() {
+    <span class="kw">return</span> JSON.<span class="fn">parse</span>(
+        localStorage.<span class="fn">getItem</span>(<span class="str">'todoapp_todos'</span>) || <span class="str">'[]'</span>
+    );
+}</pre>
+            </div>
+            <div class="code-block">
+                <div class="code-header"><span class="dot dot--red"></span><span class="dot dot--yellow"></span><span class="dot dot--green"></span>JS — Écrire les données</div>
+                <pre><span class="kw">function</span> <span class="fn">saveUsers</span>(users) {
+    localStorage.<span class="fn">setItem</span>(
+        <span class="str">'todoapp_users'</span>,
+        JSON.<span class="fn">stringify</span>(users)
+    );
+}
+
+<span class="kw">function</span> <span class="fn">saveTodos</span>(todos) {
+    localStorage.<span class="fn">setItem</span>(
+        <span class="str">'todoapp_todos'</span>,
+        JSON.<span class="fn">stringify</span>(todos)
+    );
+}</pre>
+            </div>
+        </div>
+
+        <div class="callout callout--warning">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <div class="callout-content">
+                <div class="callout-title" style="font-size: 1.3rem;">Attention — Sérialisation obligatoire</div>
+                <div class="callout-body" style="font-size: 1.1rem;">
+                    Le localStorage ne stocke que des <strong>chaînes de caractères</strong>. <br> Toute donnée structurée (tableau, objet) doit être convertie avec <code>JSON.stringify()</code> à l'écriture et <code>JSON.parse()</code> à la lecture. <br> Oublier cette étape est l'erreur la plus fréquente.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         04 — FONCTIONNALITÉS
+    ==================================================================== -->
+    <section class="section" id="fonctionnalites">
+        <span class="section-number" aria-hidden="true">04</span>
+        <h2 class="section-title">Fonctionnalités à implémenter</h2>
+        <p class="section-lead" style="font-size: 1.2rem;">
+            Chaque fonctionnalité correspond à une ou plusieurs fonctions JavaScript. <br> Elles sont regroupées par module logique.
+        </p>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon card-icon--amber">
+                        <i class="bi bi-person-lock"></i>
+                    </div>
+                    <div>
+                        <div class="card-title">Authentification</div>
+                        <div class="card-subtitle" style="font-size: 1.1rem;">Inscription / Connexion / Déconnexion</div>
+                    </div>
+                </div>
+                <ul style="font-size: 1.1rem;">
+                    <li><strong><code>handleRegister()</code></strong> <br> — Valide les champs (obligatoires, email regex, mot de passe ≥ 6 car.), vérifie l'unicité du username/email, crée l'objet user, sauvegarde dans le localStorage</li>
+                    <li><strong><code>handleLogin()</code></strong> <br> — Recherche par username OU email, vérifie le mot de passe, stocke l'ID dans <code>todoapp_current_user</code>, redirige vers la page index</li>
+                    <li><strong><code>handleLogout()</code></strong> <br> — Supprime <code>todoapp_current_user</code> du localStorage, redirige vers la page login</li>
+                    <li><strong>Session persistante</strong> <br> — Au <code>DOMContentLoaded</code>, vérifier si un user est connecté et rediriger automatiquement</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon card-icon--emerald">
+                        <i class="bi bi-list-check"></i>
+                    </div>
+                    <div>
+                        <div class="card-title">CRUD Tâches</div>
+                        <div class="card-subtitle" style="font-size: 1.1rem;">Créer / Lire / Modifier / Supprimer / Compléter</div>
+                    </div>
+                </div>
+                <ul style="font-size: 1.1rem;">
+                    <li><strong><code>addTodo()</code></strong> <br> — Lit le champ texte + la priorité, crée l'objet todo avec timestamps, sauvegarde, rafraîchit l'affichage</li>
+                    <li><strong><code>toggleTodo(id)</code></strong> <br> — Bascule le booléen <code>completed</code>, met à jour <code>updated_at</code>, sauvegarde, rafraîchit</li>
+                    <li><strong><code>toggleEdit(id)</code></strong> <br> — Affiche/masque le formulaire d'édition en ligne</li>
+                    <li><strong><code>saveEdit(id)</code></strong> <br> — Sauvegarde le nouveau texte et la nouvelle priorité</li>
+                    <li><strong><code>deleteTodo(id)</code></strong> <br> — Confirmation <code>confirm()</code>, filtre le tableau, sauvegarde</li>
+                    <li><strong><code>renderTodos()</code></strong> <br> — Génère le HTML complet de la liste avec filtre de priorité</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-icon card-icon--violet"><i class="bi bi-person-gear"></i></div><div><div class="card-title">Gestion du profil</div><div class="card-subtitle" style="font-size: 1.1rem;">Modifier / Mot de passe / Statistiques</div></div></div>
+                <ul>
+                    <li style="font-size: 1.05rem;"><strong><code>updateProfile()</code></strong> <br> — Valide username + email, vérifie l'unicité (sauf l'utilisateur courant), sauvegarde</li>
+                    <li style="font-size: 1.05rem;"><strong><code>changePassword()</code></strong> <br> — Vérifie le mot de passe actuel, valide le nouveau (≥ 6 car.), confirme la correspondance, sauvegarde</li>
+                    <li style="font-size: 1.05rem;"><strong><code>refreshProfilePage()</code></strong> <br> — Met à jour l'avatar (initiale), les 4 statistiques (total, terminées, en attente, taux), les infos du compte</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-icon card-icon--cyan"><i class="bi bi-speaker"></i></div><div><div class="card-title">Fonctionnalités bonus</div><div class="card-subtitle" style="font-size: 1.1rem;">Audio / Retour haut / ARIA live</div></div></div>
+                <ul>
+                    <li style="font-size: 1.05rem;"><strong>Web Audio API</strong> <br> — Sons générés programmatiquement <br> (whoosh au départ, ding à l'arrivée du bouton retour haut)</li>
+                    <li style="font-size: 1.05rem;"><strong>Bouton Back to Top</strong> <br> — Apparition après 300px de scroll, indicateur de progression, effet « ascenseur » animé</li>
+                    <li style="font-size: 1.05rem;"><strong>ARIA Live Region</strong> <br> — Fonction <code>announceToScreenReader(message)</code> pour annoncer les actions aux lecteurs d'écran</li>
+                    <li style="font-size: 1.05rem;"><strong>Notifications temporaires</strong> <br> — <code>showMessage(id, text, type, duration)</code> avec disparition automatique via <code>setTimeout</code></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         05 — MANIPULATION DU DOM
+    ==================================================================== -->
+    <section class="section" id="dom">
+        <span class="section-number" aria-hidden="true">05</span>
+        <h2 class="section-title">Manipulation du DOM</h2>
+        <p class="section-lead" style="font-size: 1.2rem;">Le cœur de l'application : lire les données du localStorage, générer du HTML dynamiquement, et l'injecter dans le DOM.</p>
+
+        <div class="card" style="margin-bottom: 32px;">
+            <div class="card-header"><div class="card-icon card-icon--sky"><i class="bi bi-code-slash"></i></div><div><div class="card-title">Méthodes DOM à maîtriser</div></div></div>
+            <div style="overflow-x:auto;">
+                <table class="spec-table">
+                    <thead><tr><th>Méthode</th><th>Usage dans l'application</th><th>Exemple</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>getElementById()</code></td><td>Accéder à un élément unique par son <code>id</code></td><td><code>document.getElementById('stat-total')</code></td></tr>
+                        <tr><td><code>querySelectorAll()</code></td><td>Sélectionner plusieurs éléments (toutes les pages, tous les onglets)</td><td><code>document.querySelectorAll('.page')</code></td></tr>
+                        <tr><td><code>.textContent</code></td><td>Modifier le texte d'un élément (stats, username…)</td><td><code>el.textContent = user.username</code></td></tr>
+                        <tr><td><code>.innerHTML</code></td><td>Injecter du HTML généré (liste des tâches)</td><td><code>container.innerHTML = html</code></td></tr>
+                        <tr><td><code>.classList.add/remove</code></td><td>Ajouter/retirer des classes CSS (active, show, visible)</td><td><code>el.classList.add('active')</code></td></tr>
+                        <tr><td><code>.value</code></td><td>Lire/écrire la valeur des champs de formulaire</td><td><code>input.value.trim()</code></td></tr>
+                        <tr><td><code>.style</code></td><td>Modifier un style inline (afficher/masquer l'édition)</td><td><code>el.style.display = 'none'</code></td></tr>
+                        <tr><td><code>.setAttribute()</code></td><td>Modifier les attributs ARIA dynamiquement</td><td><code>el.setAttribute('aria-selected', 'true')</code></td></tr>
+                        <tr><td><code>.focus()</code></td><td>Placer le focus sur un élément (accessibilité)</td><td><code>firstInput.focus()</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="callout callout--critical">
+            <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+            <div class="callout-content">
+                <div class="callout-title" style="font-size: 1.3rem;">Sécurité — Protection XSS obligatoire</div>
+                <div class="callout-body" style="font-size: 1.1rem;">Avant d'injecter du texte utilisateur dans <code>innerHTML</code>, vous <strong>devez</strong> l'échapper avec une fonction <code>escapeHtml(text)</code> qui convertit <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>, <code>"</code> en entités HTML. <br> Sans cela, un utilisateur pourrait injecter du code malveillant dans le DOM.</div>
+            </div>
+        </div>
+
+        <div class="code-block">
+            <div class="code-header"><span class="dot dot--red"></span><span class="dot dot--yellow"></span><span class="dot dot--green"></span>JS — Rendu dynamique d'une tâche (extrait)</div>
+            <pre><span class="kw">function</span> <span class="fn">renderTodos</span>() {
+    <span class="kw">const</span> container = document.<span class="fn">getElementById</span>(<span class="str">'todos-container'</span>);
+    <span class="kw">const</span> todos = <span class="fn">getUserTodos</span>();     <span class="cmt">// Lit le localStorage + filtre par user_id</span>
+    <span class="kw">const</span> filter = document.<span class="fn">getElementById</span>(<span class="str">'priority-filter'</span>).value;
+
+    <span class="kw">let</span> html = <span class="str">''</span>;
+    todos.<span class="fn">forEach</span>(todo => {
+        html += <span class="str">`
+        &lt;div class="todo-item ${todo.completed ? 'completed' : ''} priority-${todo.priority}"&gt;
+            &lt;span class="priority-badge badge-${todo.priority}"&gt;${priorityLabels[todo.priority]}&lt;/span&gt;
+            &lt;div class="todo-content"&gt;
+                &lt;div class="todo-task ${todo.completed ? 'task-completed' : ''}"&gt;
+                    ${</span><span class="fn">escapeHtml</span>(todo.task)<span class="str">}
+                &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="todo-actions"&gt;
+                &lt;button onclick="toggleTodo(${todo.id})"&gt;…&lt;/button&gt;
+                &lt;button onclick="toggleEdit(${todo.id})"&gt;Modifier&lt;/button&gt;
+                &lt;button onclick="deleteTodo(${todo.id})"&gt;Supprimer&lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;`</span>;
+    });
+    container.<span class="attr">innerHTML</span> = html;
+}</pre>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         06 — ÉVÉNEMENTS
+    ==================================================================== -->
+    <section class="section" id="evenements">
+        <span class="section-number" aria-hidden="true">06</span>
+        <h2 class="section-title">Gestion des événements</h2>
+        <p class="section-lead" style="font-size: 1.2rem;">JavaScript réagit aux actions de l'utilisateur via deux mécanismes : <br> les attributs <code>onclick</code> en HTML et les <code>addEventListener</code> en JavaScript.</p>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header"><div class="card-icon card-icon--gold"><i class="bi bi-cursor"></i></div><div><div class="card-title">Événements onclick (HTML)</div></div></div>
+                <p style="font-size: 1.1rem;">Utilisés pour les boutons d'action directe dans le HTML :</p>
+                <ul>
+                    <li style="font-size: 1.05rem;"><code>onclick="handleLogin()"</code> <br> — Bouton connexion</li>
+                    <li style="font-size: 1.05rem;"><code>onclick="handleRegister()"</code> <br> — Bouton Inscription</li>
+                    <li style="font-size: 1.05rem;"><code>onclick="addTodo()"</code> <br> — Bouton Ajouter</li>
+                    <li style="font-size: 1.05rem;"><code>onclick="toggleTodo(id)"</code> <br> — Bouton Terminer/Annuler</li>
+                    <li style="font-size: 1.05rem;"><code>onclick="deleteTodo(id)"</code> <br> — Bouton Supprimer</li>
+                    <li style="font-size: 1.05rem;"><code>onclick="showPage('profile')"</code> <br> — Navigation</li>
+                    <li style="font-size: 1.05rem;"><code>onchange="renderTodos()"</code> <br> — Filtre priorité</li>
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-header"><div class="card-icon card-icon--sky"><i class="bi bi-keyboard"></i></div><div><div class="card-title">addEventListener (JS)</div></div></div>
+                <p style="font-size: 1.1rem;">Configurés dans <code>setupKeyboardEvents()</code> au <code>DOMContentLoaded</code> :</p>
+                <ul>
+                    <li style="font-size: 1.05rem;"><strong>keypress (Enter)</strong> <br> — Sur les champs login, register et ajout de tâche pour soumettre au clavier</li>
+                    <li style="font-size: 1.05rem;"><strong>input</strong> — Sur les champs de mot de passe pour la validation temps réel de la correspondance</li>
+                    <li style="font-size: 1.05rem;"><strong>scroll</strong> — Sur <code>window</code> avec <code>{ passive: true }</code> pour le bouton retour haut de page</li>
+                    <li style="font-size: 1.05rem;"><strong>click</strong> — Sur le bouton back-to-top pour déclencher le scroll animé</li>
+                    <li style="font-size: 1.05rem;"><strong>DOMContentLoaded</strong> — Point d'entrée de toute l'application</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="callout callout--info">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i>
+            <div class="callout-content">
+                <div class="callout-title" style="font-size: 1.2rem;">
+                    Performance — requestAnimationFrame &amp; passive listeners
+                </div>
+                <div class="callout-body" style="font-size: 1.1rem;">L'événement <code>scroll</code> se déclenche des dizaines de fois par seconde. <br> Pour éviter de surcharger le navigateur, la callback utilise <code>requestAnimationFrame()</code> <br> (exécution synchronisée avec le rafraîchissement écran) et l'option <code>{ passive: true }</code> <br> (signale au navigateur qu'on n'appellera pas <code>preventDefault()</code>).</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         07 — PLAN DE DÉVELOPPEMENT
+    ==================================================================== -->
+    <section class="section" id="etapes">
+        <span class="section-number" aria-hidden="true">07</span>
+        <h2 class="section-title">Plan de développement</h2>
+        <p class="section-lead" style="font-size: 1.2rem;">
+            Suivez cet ordre pour construire la logique JavaScript méthodiquement. <br> Chaque étape produit un résultat testable.
+        </p>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot timeline-dot--violet"></div>
+                <div class="timeline-title" style="font-size: 1.6rem;">Étape 1 — Initialisation &amp; localStorage</div>
+                <div class="timeline-body" style="font-size: 1.15rem;">Créez <strong><code>initStorage()</code></strong> qui vérifie l'existence des 5 clés localStorage et les initialise si absentes. <br> Créez les fonctions d'accès : <strong><code>getUsers()</code></strong>, <strong><code>saveUsers()</code></strong>, <strong><code>getTodos()</code></strong>, <strong><code>saveTodos()</code></strong>, <strong><code>getNextUserId()</code></strong>, <strong><code>getNextTodoId()</code></strong>. <br> Testez dans la console du navigateur.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot timeline-dot--gold"></div>
+                <div class="timeline-title" style="font-size: 1.6rem;">Étape 2 — Navigation SPA</div>
+                <div class="timeline-body" style="font-size: 1.15rem;">Implémentez <strong><code>showPage(pageName)</code></strong>. <br> Remplacez tous les liens ancre par des boutons <code>onclick="showPage('…')"</code>. Implémentez <strong><code>showAuthTab()</code></strong> et <strong><code>showProfileTab()</code></strong> pour les onglets. <br> Vérifiez que la navigation fonctionne entre les 3 pages.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot timeline-dot--emerald"></div>
+                <div class="timeline-title">Étape 3 — Inscription</div>
+                <div class="timeline-body">Implémentez <strong><code>handleRegister()</code></strong> avec toutes les validations : champs obligatoires, longueur du mot de passe (≥ 6), format email (regex), unicité du username et de l'email. Créez l'objet utilisateur avec <code>id</code>, <code>username</code>, <code>email</code>, <code>password</code>, <code>created_at</code>. Utilisez <strong><code>showMessage()</code></strong> pour les retours visuels.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot timeline-dot--sky"></div>
+                <div class="timeline-title">Étape 4 — Connexion &amp; Déconnexion</div>
+                <div class="timeline-body">Implémentez <strong><code>handleLogin()</code></strong> : recherche par username OU email + vérification mot de passe. Stockez l'ID connecté dans <code>todoapp_current_user</code>. Implémentez <strong><code>handleLogout()</code></strong>. Implémentez la <strong>persistance de session</strong> au <code>DOMContentLoaded</code> : si un user est connecté, afficher directement la page index.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot timeline-dot--rose"></div>
+                <div class="timeline-title">Étape 5 — CRUD des tâches</div>
+                <div class="timeline-body">Implémentez les 5 fonctions CRUD : <strong><code>addTodo()</code></strong>, <strong><code>toggleTodo(id)</code></strong>, <strong><code>toggleEdit(id)</code></strong>, <strong><code>saveEdit(id)</code></strong>, <strong><code>deleteTodo(id)</code></strong>. Implémentez <strong><code>renderTodos()</code></strong> avec génération HTML dynamique, filtre de priorité, et <strong><code>escapeHtml()</code></strong>. Implémentez le tri : non complétées d'abord → priorité décroissante → date récente.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot timeline-dot--amber"></div>
+                <div class="timeline-title">Étape 6 — Profil &amp; Statistiques</div>
+                <div class="timeline-body">Implémentez <strong><code>refreshProfilePage()</code></strong> (avatar, stats, infos), <strong><code>updateProfile()</code></strong> (avec vérification unicité), <strong><code>changePassword()</code></strong> (avec vérification mot de passe actuel). Implémentez <strong><code>updateStats()</code></strong> pour le bandeau de statistiques de la page index.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot timeline-dot--cyan"></div>
+                <div class="timeline-title">Étape 7 — Événements clavier &amp; Accessibilité</div>
+                <div class="timeline-body">Implémentez <strong><code>setupKeyboardEvents()</code></strong> : Enter sur tous les champs, validation temps réel des mots de passe. Implémentez <strong><code>announceToScreenReader()</code></strong> et appelez-la après chaque action (ajout, suppression, modification, navigation). Ajoutez les mises à jour <code>aria-selected</code> dynamiques sur les onglets.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot timeline-dot--violet"></div>
+                <div class="timeline-title">Étape 8 — Bonus (Back to Top &amp; Web Audio)</div>
+                <div class="timeline-body">Implémentez <strong><code>initBackToTop()</code></strong> avec gestion du scroll, indicateur de pourcentage, et cooldown anti-double-clic. Implémentez les sons Web Audio API (<strong><code>playLaunchSound()</code></strong> et <strong><code>playArrivalSound()</code></strong>) avec lazy init du <code>AudioContext</code>. Testez les performances avec le DevTools.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         08 — LIVRABLES
+    ==================================================================== -->
+    <section class="section" id="livrables">
+        <span class="section-number" aria-hidden="true">08</span>
+        <h2 class="section-title">Livrables &amp; Critères d'évaluation</h2>
+        <p class="section-lead" style="font-size: 1.2rem;">Ce que vous devez remettre et les critères sur lesquels le jury évaluera votre travail.</p>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header"><div class="card-icon card-icon--gold"><i class="bi bi-folder-check"></i></div><div><div class="card-title" style="font-size: 1.6rem;">Livrables attendus</div></div></div>
+                <ul>
+                    <li style="font-size: 1.1rem;">Un fichier <code>index.html</code> unique contenant HTML + CSS (dans <code>&lt;style&gt;</code>) <br> + JS (dans <code>&lt;script&gt;</code>)</li>
+                    <li style="font-size: 1.1rem;">Dépendances externes via CDN uniquement : Bootstrap CSS 5.3, Bootstrap Icons, Bootstrap JS Bundle</li>
+                    <li style="font-size: 1.1rem;">Code JavaScript <strong>abondamment commenté en français</strong> avec documentation JSDoc (paramètres, retours, description)</li>
+                    <li style="font-size: 1.1rem;">Sections JS clairement délimitées par des bandeaux de commentaires (<code>// ========</code>)</li>
+                    <li style="font-size: 1.1rem;">Toutes les fonctionnalités testées et fonctionnelles (inscription → connexion → CRUD → profil → déconnexion)</li>
+                    <li style="font-size: 1.1rem;">Données persistantes après rechargement de la page (F5)</li>
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-header"><div class="card-icon card-icon--emerald"><i class="bi bi-clipboard-check"></i></div><div><div class="card-title" style="font-size: 1.6rem;">Critères de notation</div></div></div>
+                <ul>
+                    <li style="font-size: 1.1rem;"><strong>localStorage</strong> — Structure correcte des 5 clés, sérialisation/désérialisation JSON, session persistante</li>
+                    <li style="font-size: 1.1rem;"><strong>CRUD complet</strong> — Ajout, lecture, modification, suppression et complétion des tâches fonctionnels</li>
+                    <li style="font-size: 1.1rem;"><strong>Authentification</strong> — Inscription avec validations, connexion par username ou email, déconnexion, session persistante</li>
+                    <li style="font-size: 1.1rem;"><strong>DOM</strong> — Rendu dynamique, mise à jour des stats, affichage/masquage des pages et onglets</li>
+                    <li style="font-size: 1.1rem;"><strong>Événements</strong> — onclick, addEventListener, keypress Enter, validation temps réel</li>
+                    <li style="font-size: 1.1rem;"><strong>Sécurité</strong> — Fonction <code>escapeHtml()</code> appliquée systématiquement avant tout <code>innerHTML</code></li>
+                    <li style="font-size: 1.1rem;"><strong>Accessibilité</strong> — ARIA live region, annonces screen reader, focus management</li>
+                    <li style="font-size: 1.1rem;"><strong>Qualité du code</strong> — Commentaires JSDoc, nommage clair, organisation en sections logiques</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="callout callout--success">
+            <i class="bi bi-star" aria-hidden="true"></i>
+            <div class="callout-content">
+                <div class="callout-title" style="font-size: 1.6rem;">Bonus appréciés par le jury</div>
+                <div class="callout-body" style="font-size: 1.1rem;">— Web Audio API (sons générés sans fichiers externes) <br> — Bouton retour haut de page avec effet ascenseur <br> — <code>requestAnimationFrame</code> pour les performances <br> — Tri multi-critères des tâches (complétées, priorité, date) <br> — Validation en temps réel de la correspondance des mots de passe <br> — Utilisation de <code>passive: true</code> sur les scroll listeners.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         CONCLUSION
+    ==================================================================== -->
+    <section class="conclusion-section">
+        <div class="conclusion-content">
+            <div class="conclusion-icon" aria-hidden="true"><i class="bi bi-rocket-takeoff"></i></div>
+
+            <h2 class="conclusion-title">De la maquette à l'application.<br><span style="background:linear-gradient(135deg,var(--violet-400),var(--sky-400));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">Le JavaScript donne vie à votre code.</span></h2>
+
+            <p class="conclusion-text" style="font-size: 1.2rem;">
+                Avec la phase 1, vous avez prouvé que vous maîtrisez les <strong>fondamentaux du web</strong> <br> — HTML sémantique et CSS avancé. <br>
+                Avec cette phase 2, vous allez démontrer que vous savez construire une <strong>application interactive complète</strong> : 
+                des données qui persistent, des utilisateurs qui se connectent, des tâches qui se créent et se modifient en temps réel.
+            </p>
+
+            <p class="conclusion-text" style="font-size: 1.2rem;">
+                C'est exactement ce qu'on attend d'un <strong>Développeur Web et Web Mobile</strong> de niveau 5. <br> 
+                Vous ne travaillez plus sur un exercice — vous construisez un produit fonctionnel. <br>
+                Chaque fonction que vous écrirez, chaque donnée que vous persisterez dans le localStorage, 
+                chaque interaction que vous câblerez sera la <strong>preuve vivante de votre compétence</strong> devant le jury.
+            </p>
+
+            <p class="conclusion-text" style="color:var(--text-primary);font-weight:500; font-size: 1.25rem;">
+                Avancez étape par étape, testez dans la console, debuggez avec les DevTools, et n'oubliez pas : 
+                <strong>le meilleur code est celui qui fonctionne ET qui est lisible.</strong> Bonne chance.
+            </p>
+
+            <div class="next-badge">
+                <i class="bi bi-database-gear" aria-hidden="true" style="font-size: 35px;"></i>
+                <div style="text-align:left;">
+                    <div style="font-size:15px;opacity:0.7;margin-bottom:2px;">PERSPECTIVE FUTURE</div>
+                    <div style="font-size: 1.1rem;">Phase 3 — <strong>Back-end PHP / MySQL</strong> avec API REST &amp; persistance serveur</div>
+                </div>
+            </div>
+
+            <p class="conclusion-text" style="margin-top:32px;font-size:1.2rem;">
+                Une fois la version JavaScript validée, la prochaine évolution naturelle sera la migration 
+                vers un <strong>back-end PHP avec base de données MySQL</strong>. <br> Le localStorage sera remplacé 
+                par de véritables requêtes HTTP vers une API REST, les mots de passe seront hashés avec <code>password_hash()</code> 
+                et les données seront stockées de manière sécurisée et scalable côté serveur. <br>
+                La logique front-end que vous construisez aujourd'hui restera la base de cette future version.
+            </p>
+        </div>
+    </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer" role="contentinfo">
+        <p>
+            <strong>MODE 83</strong> — Centre de formation numérique · Draguignan, Var<br>
+            Cahier des charges rédigé par <strong>Jean-Claude Lugo</strong>, formateur Développeur Web &amp; Médiateur Numérique<br>
+            Formation DWWM — Titre Professionnel Niveau 5 — Année <span id="annee-formation"></span>
+        </p>
+    </footer>
+    <!-- FOOTER -->
+
+    <button onclick="topFunction()" id="scrollToTopBtn" title="Retour en haut">↑</button>
+
+
+    <script>
+    // Récupérer la date actuelle
+    const aujourdHui = new Date();
+
+    // Année actuelle
+    let anneeActuelle = aujourdHui.getFullYear();
+
+    // Mois actuel (0 = janvier, 11 = décembre)
+    let moisActuel = aujourdHui.getMonth();
+
+    /*
+        Logique :
+        - Si on est entre janvier (0) et août (7) → année scolaire = année précédente - année actuelle
+        - Si on est entre septembre (8) et décembre (11) → année scolaire = année actuelle - année suivante
+    */
+
+    let anneeDebut, anneeFin;
+
+    if (moisActuel <= 7) {
+        // Janvier → Août
+        anneeDebut = anneeActuelle - 1;
+        anneeFin = anneeActuelle;
+    } else {
+        // Septembre → Décembre
+        anneeDebut = anneeActuelle;
+        anneeFin = anneeActuelle + 1;
+    }
+
+    // Injection dans le HTML
+    document.getElementById("annee-formation").textContent = `${anneeDebut}-${anneeFin}`;
+</script>
+
+<script>
+    function mettreAJourHeure() {
+        const maintenant = new Date();
+
+        // Format français
+        const options = {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        };
+
+        const heureFR = maintenant.toLocaleTimeString('fr-FR', options);
+
+        document.getElementById("horloge-navbar").textContent = heureFR;
+    }
+
+    // Mise à jour immédiate
+    mettreAJourHeure();
+
+    // Mise à jour chaque seconde
+    setInterval(mettreAJourHeure, 1000);
+</script>
+
+
+
+<script>
+    // Fonction pour gérer le défilement vers le haut
+    function topFunction() {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const startSound = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        // Son de départ
+        startSound.type = 'sine';
+        startSound.frequency.value = 800;
+        gainNode.gain.value = 0.1;
+        startSound.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        startSound.start();
+        startSound.stop(audioContext.currentTime + 0.2);
+
+        // Animation de défilement
+        const startTime = performance.now();
+        const duration = 700; // Durée de l'animation en ms
+
+        function scrollStep(timestamp) {
+            const elapsed = timestamp - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            window.scrollTo(0, easeOutQuad(progress) * document.documentElement.scrollHeight * -1 + document.documentElement.scrollHeight);
+
+            if (progress < 1) {
+                window.requestAnimationFrame(scrollStep);
+            } else {
+                // Son d'arrivée
+                const endSound = audioContext.createOscillator();
+                endSound.type = 'sine';
+                endSound.frequency.value = 1200;
+                const endGainNode = audioContext.createGain();
+                endGainNode.gain.value = 0.1;
+                endSound.connect(endGainNode);
+                endGainNode.connect(audioContext.destination);
+                endSound.start();
+                endSound.stop(audioContext.currentTime + 0.2);
+            }
+        }
+
+        window.requestAnimationFrame(scrollStep);
+    }
+
+    // Fonction d'assouplissement pour l'animation
+    function easeOutQuad(t) {
+        return t * (2 - t);
+    }
+
+    // Afficher le bouton quand on descend
+    window.onscroll = function() {
+        scrollFunction();
+    };
+
+    function scrollFunction() {
+        const btn = document.getElementById("scrollToTopBtn");
+        if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+            btn.style.display = "block";
+        } else {
+            btn.style.display = "none";
+        }
+    }
+</script>
+
+
+</body>
+</html>
